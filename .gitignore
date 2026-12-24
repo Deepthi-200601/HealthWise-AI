@@ -1,0 +1,38 @@
+# Local credentials and overrides
+.env*
+!.env.example
+.streamlit/
+*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.toml
+*credentials*
+*secrets*
+
+# Environments, testing and editors
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private exports and review artifacts
+*.log
+*.csv
+*.xlsx
+*.db
+*.sqlite*
+*.zip
+screenshots/*
+!screenshots/.gitkeep
+
+!screenshots/login.png
+!screenshots/dashboard.png
+!screenshots/chatbot.png
