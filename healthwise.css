@@ -1,0 +1,23 @@
+ .hw-brand{display:flex;align-items:center;gap:.65rem;font-size:1.28rem;font-weight:750;letter-spacing:-.045em;color:#005c52}
+.hw-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:linear-gradient(110deg,#e1f5ed,#c6ece4);padding:clamp(1.4rem,4vw,3.5rem);min-height:clamp(210px,22vw,410px);display:flex;align-items:center}
+.hw-hero img{position:absolute;right:0;bottom:0;width:56%;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.hw-hero h1{font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.08;letter-spacing:-.055em;color:#064f47;padding:0;margin:0 0 .8rem}
+.hw-hero p{max-width:32ch;font-size:1.07rem;color:#24564f;margin:0}
+.hw-tall{min-height:470px;align-items:flex-start;padding-bottom:43%}
+.hw-tall img{width:100%;mask-image:none}
+.st-key-auth,.st-key-assistant,.st-key-care,.st-key-tips,.st-key-compose,.st-key-response,.st-key-results,.st-key-search{background:white;border:1px solid #d3e4de;border-radius:18px;padding:clamp(1rem,2vw,1.7rem);box-shadow:0 5px 18px #133c3306}
+.st-key-assistant,.st-key-care{transition:box-shadow .18s,border-color .18s}
+.st-key-assistant:hover,.st-key-care:hover{border-color:#76b8ab;box-shadow:0 8px 24px #163c3810}
+.st-key-response table{font-size:.94rem}
+.st-key-response th{background:#def3eb;color:#00594f}
+.st-key-response tr:nth-child(even){background:#f5faf8}
+button:focus-visible,a:focus-visible{outline:3px solid #006b60;outline-offset:3px}
+@media(max-width:920px){.hw-hero{min-height:0;padding:1.5rem 1.5rem 43%}.hw-hero img{width:100%;mask-image:none}}
+@media(prefers-reduced-motion:reduce){.st-key-assistant,.st-key-care{transition:none}}
+
+.hw-hero div{position:relative;z-index:1}
+.hw-brand,.hw-hero{font-family:system-ui,sans-serif}
+.st-key-auth h3,.st-key-care h3,.st-key-assistant h3,.st-key-tips h3{letter-spacing:-.03em;line-height:1.25}
+.st-key-auth{max-width:510px;margin-inline:auto}
+@media(min-width:921px){.hw-hero:not(.hw-tall) div{max-width:46%}}
+@media(max-width:600px){.hw-hero h1{font-size:1.75rem}.hw-hero p{font-size:1rem}.hw-brand{font-size:1.1rem}}

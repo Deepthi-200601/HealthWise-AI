@@ -1,100 +1,117 @@
 # HealthWise AI
 
-A Streamlit prototype for exploring health questions and finding nearby hospitals and pharmacies. It combines Gemini responses with a location search built on OpenStreetMap data.
+**An independent project by Deepthi Priya Battula**
 
-**Original developer** · [Deepthi Priya Battula](https://github.com/Deepthi-200601)
+HealthWise AI is a Python and Streamlit application for exploring general health questions, organizing a sample week of meals and finding nearby hospitals and pharmacies.
 
-## Project ownership
+![HealthWise AI dashboard with assistant and care finder](screenshots/dashboard.png)
 
-Deepthi Priya Battula independently built the original application, including the Streamlit dashboard, Firebase account and profile workflows, Gemini chatbot, meal planner and OpenStreetMap facility search.
+## Problem and objectives
 
-The [portfolio revisions](docs/ARCHITECTURE.md) include authentication fixes and safer credential handling. The [validation report](docs/VALIDATION.md) covers the later tests and browser checks.
+A person looking for general wellness information may need separate tools to ask a question, organize meals and locate care. I built HealthWise AI to bring these tasks into a single signed-in workspace. My objectives were to keep the workflow simple, minimize personal information sent to external services and make incomplete results visible.
 
-## Problem and approach
+## Product walkthrough
 
-Someone researching prevention may also want to know which facilities are nearby. HealthWise AI puts both tasks behind a shared dashboard. Users can ask a question with personal context or search a map independently. The app does not use the question to recommend a facility.
+### Sign in
 
-## What the app does
+Register with a name, email and password or sign in with an existing Firebase account. The dashboard links to both tools and provides logout.
 
-1. **Register and sign in.** Firebase Authentication creates the account. Firestore stores the name and email under the Firebase user ID. Sign-in checks email and password.
-2. **Choose a tool.** The dashboard offers two shortcuts, sample health notices and logout.
-3. **Ask a question.** The chatbot sends the question, age, gender, conditions and allergies to Gemini. An optional prompt requests seven days of meals. Recognized comma-separated rows appear in a pandas table.
-4. **Explore a location.** Enter a city or address and choose a radius from 1 to 10 km. The map marks hospitals in red and pharmacies in green. A table lists facility names, types and geodesic distances. Unsuccessful geocoding defaults to Hyderabad.
+![Login with the locally illustrated landscape](screenshots/login.png)
 
-## Interface preview
+### Ask a question
 
-Captured in Chromium with simulated Firebase sign-in. The dashboard shows sample notices.
+Choose a suggested question or write your own. General questions are sent without the meal profile.
 
-| [Login](screenshots/login.png) | [Dashboard](screenshots/dashboard.png) | [Chatbot](screenshots/chatbot.png) |
-| --- | --- | --- |
-| ![Sign-in form](screenshots/login.png) | ![Dashboard shortcuts](screenshots/dashboard.png) | ![Question form](screenshots/chatbot.png) |
+![AI Assistant answering a fictional workplace wellness question](screenshots/ai-assistant.png)
 
-[Validation results](docs/VALIDATION.md) · Nine offline tests passed. Live service checks remain open.
+### Explore a meal plan
 
-## Architecture
+Enable the meal option for a fictional adult. The parser separates introductory text from the meal table, removes repeated headers and displays complete days in order. Partial weeks trigger a warning. Unparseable answers remain readable as text.
 
-```mermaid
-flowchart TD
-    B[Browser] --> S[Streamlit app]
-    S --> A[Firebase Authentication]
-    S -->|Name and email on registration| F[Cloud Firestore]
-    S --> D[Dashboard]
-    D --> C[Chatbot]
-    C -->|Prompt via Requests| G[Gemini API]
-    C --> P[pandas table or text]
-    D --> M[Map search]
-    M -->|Place query via geopy| N[Nominatim]
-    M -->|Coordinates and radius| O[Overpass API]
-    M --> V[Folium map and distance table]
-```
+![Seven-day sample meal table and introduction](screenshots/dietary-plan.png)
 
-Python and Streamlit handle navigation and session state. Firebase Admin handles registration and profile writes. Requests handles password sign-in, generation and facility lookup. geopy calculates distances and streamlit-folium embeds the interactive map.
+### Find care
 
-## Repository
+Search a public place within 1–10 km. Filter hospitals and pharmacies without repeating the facility search. Distances are straight-line estimates. The map identifies the search center and displays the search radius.
 
-```text
-app.py                    Registration, sign-in and routing
-pages/
-  dashboard.py            Shortcuts, sample notices and logout
-  chatbot_page.py         Gemini prompt and meal table
-  map_page.py             Geocoding, search and map display
-docs/
-  ARCHITECTURE.md         Request flow and implementation changes
-  SETUP.md                Configuration and local checks
-  SECURITY.md             Privacy review and deployment risks
-screenshots/              Browser captures with simulated sign-in
-.env.example              Placeholder settings
-.gitignore                Local file exclusions
-requirements.txt          Direct Python dependencies
-test_offline.py           Mocked workflow tests
-```
+![HITEC City search with markers and distance-sorted results](screenshots/find-care.png)
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The screenshot shows a public place. Listings may change.
+
+## Architecture and workflow
+
+| Layer | Implementation |
+| --- | --- |
+| Interface | Streamlit, shared styles and local artwork in `design.py`, `healthwise.css` and `assets/` |
+| Identity | Firebase Authentication REST sign-in and Firebase Admin token verification in `app.py` and `security.py` |
+| Profiles | Cloud Firestore stores name and email under `users/{uid}` during registration |
+| Assistant | Requests calls Gemini from the server. pandas presents structured meals |
+| Care search | geopy and Nominatim resolve places. Overpass finds OpenStreetMap nodes, ways and relations. Folium and streamlit-folium render the map |
+
+The browser connects to Streamlit. The server verifies identity on protected page runs and then handles each tool independently. Chat prompts and searches are not written to Firestore by this application. If geocoding fails, the map labels its fallback to Hyderabad. A failed facility lookup is reported separately from an empty search.
 
 ## Run locally
 
-From the repository root in PowerShell with Python 3.12 installed, create an isolated environment.
+The reproducible setup targets **64-bit Windows, Python 3.12 and PowerShell 7.1+**. Open a terminal at the project root. Review [security notes](SECURITY.md) before installing.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install --only-binary=:all: --require-hashes -r requirements-win-py312.lock
+& $python -m pip check
+& $python -m unittest -v test_offline
 ```
 
-Follow the [setup guide](docs/SETUP.md) to set `GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_WEB_API_KEY`, `GEMINI_API_KEY` and `GEMINI_MODEL`. The example file is a reference and is never loaded automatically.
+The lock includes pip and the complete application dependency set. The direct dependencies are listed in `requirements.txt`. Other platforms need their own compatible wheel hashes.
+
+### Configure services
+
+1. Create a dedicated Firebase test project. Enable Email/Password under Authentication and create the default Firestore database.
+2. Register a web app and obtain its Web API key. Use a service account from the same project with the required Authentication and profile-write permissions. Store the JSON outside the project.
+3. Obtain a Gemini key with access to the configured model. Check quota and terms before testing. Public map services require internet access.
+
+[.env.example](.env.example) documents the environment variables. Streamlit reads the process environment directly. No dotenv loader is required.
+
+```dotenv
+GOOGLE_APPLICATION_CREDENTIALS=
+FIREBASE_WEB_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.1-flash-lite
+```
+
+Run the following in the same private PowerShell session. Paste the absolute JSON path without quotes at the first prompt. Press Ctrl+C to stop.
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+try {
+    $env:GOOGLE_APPLICATION_CREDENTIALS = Read-Host "External service account JSON path" -MaskInput
+    $env:FIREBASE_WEB_API_KEY = Read-Host "Firebase Web API key" -MaskInput
+    $env:GEMINI_API_KEY = Read-Host "Gemini API key" -MaskInput
+    $env:GEMINI_MODEL = "gemini-3.1-flash-lite"
+    & $python -I -m streamlit run app.py --server.address=127.0.0.1 --server.port=8501 --client.showErrorDetails=none
+} finally {
+    Remove-Item Env:GOOGLE_APPLICATION_CREDENTIALS, Env:FIREBASE_WEB_API_KEY, Env:GEMINI_API_KEY, Env:GEMINI_MODEL -ErrorAction SilentlyContinue
+}
 ```
 
-Run the offline checks with `.\.venv\Scripts\python.exe -m unittest test_offline` from the same folder.
+Open [HealthWise AI locally](http://127.0.0.1:8501). Use synthetic accounts and fictional adult examples only.
 
-## Privacy and limits
+## Testing and privacy
 
-Use synthetic examples only. The app sends health context and location data to external providers. Read the [security review](docs/SECURITY.md) before configuring services. This prototype has no demonstrated clinical validation. Do not use it for diagnosis, treatment, emergency decisions or allergy-safe meal planning.
+The 19 offline tests use mocked external services. They cover sign-in, registration failures, protected pages, logout, token checks, attempt limits, prompt minimization, meal parsing and map fallback. The screenshots show a local browser walkthrough with a test account, live assistant responses and public map results.
 
-- Dashboard notices are fixed examples. There is no live alert feed.
-- Gemini output can be inaccurate. The parser may include a header, miss meals or hide the introductory explanation when a table is shown.
-- Only mapped hospital and pharmacy nodes are queried. Distances are straight-line estimates. Results are unsorted and do not confirm opening hours or availability.
-- There is no saved chat history, appointment booking or routing.
+- The server checks Firebase token identity, expiry and revocation. Inactivity expires a session after 30 minutes on the next page run. Sign in again after token expiry.
+- Login and registration attempts are limited in memory. Logout clears local session state.
+- Meal requests include an age group and fictional preferences. Gemini may retain or review prompts. Keep personal and sensitive information out of all fields.
+- Nominatim receives place text, Overpass receives search coordinates and radius, and the browser loads external map tiles. Avoid private addresses.
 
-## Possible next steps
+## Scope and limitations
 
-Validate structured meal responses, retain the accompanying explanation, add explicit consent and session expiry, and support facility areas and distance sorting. See the [architecture notes](docs/ARCHITECTURE.md) for current behavior.
+**For educational demonstrations only.** Generated content can be inaccurate or unsafe for individual needs. Do not rely on it for diagnosis, treatment, prescriptions, allergy safety or emergencies. Consult qualified professionals. Confirm facility details directly before traveling.
+
+Provider availability, quotas, missing map records and inconsistent response formats can affect results. This project is intended for local evaluation. See [security notes](SECURITY.md) for unresolved dependency and deployment checks.
+
+## Future improvements
+
+- Add email verification, shared rate limiting and profile recovery.
+- Evaluate structured meal responses with schema validation.
+- Expand accessibility testing and add browser-level regression coverage.

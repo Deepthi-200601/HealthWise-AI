@@ -1,13 +1,14 @@
 # Local credentials and overrides
 .env*
 !.env.example
-.streamlit/
+.streamlit/*
 *.json
 *.pem
 *.key
 *.p12
 *.pfx
 *.toml
+!.streamlit/config.toml
 *credentials*
 *secrets*
 
@@ -35,4 +36,6 @@ screenshots/*
 
 !screenshots/login.png
 !screenshots/dashboard.png
-!screenshots/chatbot.png
+!screenshots/ai-assistant.png
+!screenshots/dietary-plan.png
+!screenshots/find-care.png
